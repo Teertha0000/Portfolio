@@ -1,0 +1,24 @@
+/* EMERGENCY FIX - Force all cards visible for testing */
+/* Add this temporarily to see if cards are rendering */
+
+.card-2,
+.card-3 {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  margin-top: 100vh !important;
+}
+
+/* Alternative: Stack cards vertically */
+.scroll-pin-container {
+  display: block !important;
+  position: relative !important;
+  height: auto !important;
+}
+
+.card {
+  position: relative !important;
+  transform: none !important;
+  margin-bottom: 50px !important;
+}

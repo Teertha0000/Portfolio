@@ -1,0 +1,143 @@
+---
+import topImage from '../../assets/top_image.png';
+import onHoverImage from '../../assets/on_hover_image.png';
+---
+
+<section id="home" class="sticky top-0 z-0 relative min-h-[100svh] overflow-hidden">
+  <img 
+    src={topImage.src} 
+    alt="Teertha - dark background" 
+    class="absolute inset-0 h-full w-full object-cover opacity-90" 
+    fetchpriority="high" 
+    decoding="async"
+  />
+
+  <div id="reveal" class="reveal-layer">
+    <img 
+      src={onHoverImage.src} 
+      alt="Teertha - revealed" 
+      class="absolute inset-0 h-full w-full object-cover" 
+      loading="lazy" 
+      decoding="async"
+    />
+  </div>
+
+  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/30"></div>
+
+  <div class="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl items-center justify-center px-4">
+    <div class="text-center">
+      <p class="text-base sm:text-lg text-white/50 mb-6 font-light tracking-wide">
+        Hi, I'm
+      </p>
+      
+      <h1 class="mb-8 text-[clamp(56px,10vw,110px)] leading-[0.9] tracking-[-0.04em] font-extrabold" 
+          style="font-family: 'Space Grotesk', sans-serif">
+        <span class="inline-block bg-clip-text text-transparent bg-gradient-to-br from-white via-white/95 to-white/60" 
+              style="text-shadow: 0 0 80px rgba(255,255,255,0.1)">
+          Teertha Debnath
+        </span>
+      </h1>
+      
+      <div class="mt-10 max-w-3xl mx-auto">
+        <p class="text-lg sm:text-xl md:text-2xl text-white/70 leading-relaxed font-medium" 
+           style="font-family: 'Dancing Script', cursive;">
+          <span>A</span> 
+          <code class="text-white/80 font-mono text-sm sm:text-base px-2 py-1 rounded" 
+                style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); font-family: monospace;">
+            &lt; Developer /&gt;
+          </code> 
+          <span>obsessed with creating</span>
+          <br class="hidden sm:block" />
+          <span class="text-white/85 font-semibold">beautiful, accessible, and performant</span>
+          <br class="hidden sm:block" />
+          <span>web experiences</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cursorRing" class="cursor-ring"></div>
+</section>
+
+<script>
+  // Performance detection
+  const isLowEndDevice = () => {
+    const connection = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection;
+    const slowConnection = connection && (connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g');
+    const lowMemory = (navigator as any).deviceMemory && (navigator as any).deviceMemory < 4;
+    const lowCores = navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4;
+    
+    return slowConnection || lowMemory || lowCores || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  };
+
+  if (isLowEndDevice()) {
+    document.documentElement.classList.add('low-performance');
+    document.documentElement.style.setProperty('--cursor-size', '120px');
+  }
+
+  // Mouse-follow reveal effect
+  const hero = document.getElementById('home') as HTMLElement;
+  const reveal = document.getElementById('reveal') as HTMLElement;
+  const ring = document.getElementById('cursorRing') as HTMLElement;
+
+  let rafId: number | null = null;
+  let mouseX = 0, mouseY = 0;
+  let isHeroActive = false;
+
+  const setPos = () => {
+    if (!isHeroActive) return;
+    const rect = hero.getBoundingClientRect();
+    const rx = ((mouseX - rect.left) / rect.width) * 100;
+    const ry = ((mouseY - rect.top) / rect.height) * 100;
+    reveal.style.setProperty('--mx', rx + '%');
+    reveal.style.setProperty('--my', ry + '%');
+    ring.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%) translateZ(0)`;
+    rafId = null;
+  };
+
+  const scheduleUpdate = (x: number, y: number) => {
+    mouseX = x;
+    mouseY = y;
+    if (!rafId && isHeroActive) {
+      rafId = requestAnimationFrame(setPos);
+    }
+  };
+
+  const enter = () => { 
+    isHeroActive = true;
+    ring.style.opacity = '1'; 
+  };
+  
+  const leave = () => { 
+    isHeroActive = false;
+    ring.style.opacity = '0';
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  hero.addEventListener('mousemove', (e) => scheduleUpdate(e.clientX, e.clientY), { passive: true });
+  hero.addEventListener('mouseenter', enter);
+  hero.addEventListener('mouseleave', leave);
+
+  // Touch support
+  hero.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    scheduleUpdate(t.clientX, t.clientY);
+    reveal.style.opacity = '1';
+  }, { passive: true });
+  
+  hero.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    scheduleUpdate(t.clientX, t.clientY);
+  }, { passive: true });
+  
+  hero.addEventListener('touchend', () => { 
+    reveal.style.opacity = '1';
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
+</script>

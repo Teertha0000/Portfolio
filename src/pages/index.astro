@@ -1,0 +1,115 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import AboutCard from '../components/AboutCard.astro';
+import ProjectsCard from '../components/ProjectsCard.astro';
+import ContactCard from '../components/ContactCard.astro';
+---
+
+<Layout title="Teertha Debnath — Portfolio">
+  <Hero />
+  
+  <!-- SCROLL PIN CONTAINER for all three cards -->
+  <section class="scroll-pin-container" style="z-index: 5;">
+    <AboutCard />
+    <ProjectsCard />
+    <ContactCard />
+  </section>
+
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+    if (typeof window !== 'undefined') {
+      // GSAP ScrollTrigger: Scroll Pinning Animation for Cards
+      // Register the ScrollTrigger plugin
+      gsap.registerPlugin(ScrollTrigger);
+      
+      // Get all the card elements
+      const cards = gsap.utils.toArray('.card');
+      
+      // Set the first card to be visible at the start (y: 0)
+      gsap.set('.card-1', { y: 0 });
+      
+      // Create a timeline with ScrollTrigger - Optimized settings
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.scroll-pin-container',
+          pin: true, // Pin the container while animation plays
+          scrub: true, // Changed from 1 to true for better performance (no delay)
+          // snap: removed to allow free scrolling between cards
+          start: 'top top', // Animation starts when top of trigger hits top of viewport
+          end: '+=' + (window.innerHeight * 3), // 3 viewport heights for more scroll space per card
+          anticipatePin: 1, // Prevents flashing
+          fastScrollEnd: true, // Better performance on fast scrolling
+          // markers: true, // Uncomment for debugging
+        }
+      });
+      
+      // Animate card-1 expanding to full screen
+      timeline.to('#aboutSurface', {
+        width: '100%',
+        height: '100vh',
+        borderRadius: '0px',
+        ease: 'none',
+        force3D: true, // Force GPU acceleration
+      }, 0); // Start at the beginning
+      
+      // Animate card-2 sliding up from the bottom to cover card-1
+      timeline.to('.card-2', {
+        y: 0, // Move from translateY(100vh) to 0
+        ease: 'none', // Linear animation for smooth scrubbing
+        force3D: true, // Force GPU acceleration
+      });
+      
+      // Animate card-2 surface expanding to full screen (happens simultaneously with slide up)
+      timeline.to('#projectsSurface', {
+        width: '100%',
+        height: '100vh',
+        borderRadius: '0px',
+        ease: 'none',
+        force3D: true, // Force GPU acceleration
+      }, '<'); // '<' means start at the same time as previous animation
+      
+      // Animate card-3 sliding up from the bottom to cover card-2
+      timeline.to('.card-3', {
+        y: 0, // Move from translateY(100vh) to 0
+        ease: 'none',
+        force3D: true, // Force GPU acceleration
+      });
+      
+      // Animate card-3 surface expanding to full screen
+      timeline.to('#contactSurface', {
+        width: '100%',
+        height: '100vh',
+        borderRadius: '0px',
+        ease: 'none',
+        force3D: true, // Force GPU acceleration
+      }, '<'); // Start at the same time as card-3 slide
+      
+      // Track active card to pause animations on non-visible cards
+      const cardObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          } else {
+            entry.target.classList.remove('active');
+          }
+        });
+      }, { threshold: 0.3 });
+      
+      // Observe all cards
+      document.querySelectorAll('.card').forEach(card => cardObserver.observe(card));
+      
+      
+      // Reveal-up on view
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add('is-visible');
+        });
+      }, { threshold: 0.2 });
+      document.querySelectorAll('.reveal-up').forEach(el => io.observe(el));
+      
+    }
+  </script>
+</Layout>

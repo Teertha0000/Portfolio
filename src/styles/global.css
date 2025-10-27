@@ -1,0 +1,271 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=Manrope:wght@300;400;500;600&family=Dancing+Script:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-black text-white;
+  }
+}
+
+@layer base {
+  :root {
+    --cursor-size: 180px;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --radius: 0.5rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .reveal-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle var(--cursor-size) at var(--mx, 50%) var(--my, 50%), #000 98%, transparent 100%);
+    mask-image: radial-gradient(circle var(--cursor-size) at var(--mx, 50%) var(--my, 50%), #000 98%, transparent 100%);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    will-change: -webkit-mask-position, mask-position;
+    transform: translateZ(0);
+  }
+
+  .cursor-ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    border-radius: 9999px;
+    border: 1px solid rgba(255,255,255,0.25);
+    pointer-events: none;
+    transform: translate(-50%, -50%) translateZ(0);
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity .2s ease;
+    will-change: transform;
+  }
+
+  .about-full {
+    border-radius: 0 !important;
+    top: 0 !important;
+    height: 100svh !important;
+  }
+
+  .about-bg {
+    position: fixed !important;
+    inset: 0 !important;
+    height: 100svh !important;
+    border-radius: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transition: background-color .3s ease, opacity .3s ease;
+  }
+
+  #aboutSurface.about-bg > * {
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .reveal-up {
+    transform: translateY(16px);
+    opacity: 0;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s ease;
+  }
+
+  .reveal-up.is-visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Scroll Pin Container: Needs height for the full animation sequence */
+  .scroll-pin-container {
+    position: relative;
+    height: 100vh; /* Generous scroll space to hold each card comfortably */
+  }
+
+  /* Cards start off-screen and stack on top of each other */
+  .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transform: translateZ(0); /* Force GPU acceleration */
+    backface-visibility: hidden;
+  }
+
+  /* CPU Architecture Animations */
+  .cpu-architecture {
+    offset-anchor: 10px 0px;
+    animation: animation-path;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.75, -0.01, 0, 0.99);
+    will-change: offset-distance;
+    transform: translateZ(0);
+  }
+  
+  /* Keyframe for the colorful trail animation */
+  @keyframes animation-path {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+
+  .card:not(.active) .cpu-architecture {
+    animation-play-state: paused;
+  }
+
+  .cpu-line-1 {
+    offset-path: path("M 10 20 h 79.5 q 5 0 5 5 v 30");
+    animation-duration: 6s;
+    animation-delay: 1s;
+  }
+
+  .cpu-line-2 {
+    offset-path: path("M 180 10 h -69.7 q -5 0 -5 5 v 40");
+    animation-delay: 6s;
+    animation-duration: 3s;
+  }
+
+  .cpu-line-3 {
+    offset-path: path("M 130 20 v 21.8 q 0 5 -5 5 h -25");
+    animation-delay: 4s;
+    animation-duration: 6s;
+  }
+
+  .cpu-line-4 {
+    offset-path: path("M 170 80 v -21.8 q 0 -5 -5 -5 h -65");
+    animation-delay: 3s;
+    animation-duration: 3s;
+  }
+
+  .cpu-line-5 {
+    offset-path: path("M 135 65 h 15 q 5 0 5 5 v 10 q 0 5 -5 5 h -39.8 q -5 0 -5 -5 v -35");
+    animation-delay: 9s;
+    animation-duration: 5s;
+  }
+
+  .cpu-line-6 {
+    offset-path: path("M 94.8 95 v -46");
+    animation-delay: 3s;
+    animation-duration: 7s;
+  }
+
+  .cpu-line-7 {
+    offset-path: path("M 88 88 v -15 q 0 -5 -5 -5 h -10 q -5 0 -5 -5 v -5 q 0 -5 5 -5 h 28");
+    animation-delay: 4s;
+    animation-duration: 4s;
+  }
+
+  .cpu-line-8 {
+    offset-path: path("M 30 30 h 25 q 5 0 5 5 v 6.5 q 0 5 5 5 h 35");
+    animation-delay: 3s;
+    animation-duration: 4s;
+  }
+
+  
+  /* Initial card positions - will be overridden by GSAP */
+  .card-1 {
+    transform: translateY(0);
+  }
+  
+  .card-2 {
+    transform: translateY(100vh);
+  }
+  
+  .card-3 {
+    transform: translateY(100vh);
+  }
+}
+
+/* Performance optimizations */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up, .cursor-ring {
+    transition: none !important;
+  }
+  .reveal-layer {
+    transition: none !important;
+  }
+  .cpu-architecture {
+    animation: none !important;
+  }
+}
+
+.low-performance .reveal-layer {
+  display: none;
+}
+
+.low-performance .cursor-ring {
+  display: none;
+}
+
+.low-performance .cpu-architecture {
+  animation-duration: 8s !important;
+}
+
+/* Make all images non-selectable and non-draggable */
+img, image {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  pointer-events: auto;
+}
+
+/* Hide scrollbar across all browsers */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+body::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
